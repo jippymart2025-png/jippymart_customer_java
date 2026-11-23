@@ -13,6 +13,7 @@ import 'package:jippymart_customer/utils/notification_service.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class EditProfileProvider extends ChangeNotifier {
   bool _isSaving = false;
@@ -150,7 +151,7 @@ class EditProfileProvider extends ChangeNotifier {
       final uri = Uri.parse(
         '${AppConst.defaultBaseUrl}co/customers/$customerId',
       );
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 20));
 
@@ -371,30 +372,45 @@ class EditProfileProvider extends ChangeNotifier {
     String? existingProfilePicUrl,
   }) async {
     try {
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('${AppConst.defaultBaseUrl}driver/saveOrUpdateProfilePic'),
+      final uri = Uri.parse(
+        '${AppConst.defaultBaseUrl}driver/saveOrUpdateProfilePic',
       );
 
-      final authHeaders = await getHeaders();
-      if (authHeaders['Authorization'] != null) {
-        request.headers['Authorization'] = authHeaders['Authorization']!;
+      // Multipart bodies cannot be replayed, so build a fresh request for the
+      // retry after a token refresh.
+      Future<http.Response> sendRequest() async {
+        final request = http.MultipartRequest('POST', uri);
+
+        final authHeaders = await getHeaders();
+        if (authHeaders['Authorization'] != null) {
+          request.headers['Authorization'] = authHeaders['Authorization']!;
+        }
+        request.headers['accept'] = '*/*';
+
+        request.fields['userId'] = userId.toString();
+        request.fields['profilePicUrl'] = existingProfilePicUrl ?? '';
+        request.fields['userType'] = 'customer';
+
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'profilePicFile',
+            imageFile.path,
+            filename: imageFile.path.split('/').last,
+          ),
+        );
+
+        final streamedResponse = await request.send();
+        return http.Response.fromStream(streamedResponse);
       }
-      request.headers['accept'] = '*/*';
 
-      request.fields['userId'] = userId.toString();
-      request.fields['profilePicUrl'] = existingProfilePicUrl ?? '';
-      request.fields['userType'] = 'customer';
+      var response = await sendRequest();
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        final refreshedToken = await authHttp.refreshAccessToken(uri);
+        if (refreshedToken != null) {
+          response = await sendRequest();
+        }
+      }
 
-      final multipartFile = await http.MultipartFile.fromPath(
-        'profilePicFile',
-        imageFile.path,
-        filename: imageFile.path.split('/').last,
-      );
-      request.files.add(multipartFile);
-
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
       print(
         '[EDIT_PROFILE] uploadProfilePic: ${response.statusCode} ${response.body}',
       );
@@ -454,8 +470,8 @@ class EditProfileProvider extends ChangeNotifier {
       final fcmToken = preserveEmptyFcmToken
           ? ''
           : (userModel.fcmToken == null || userModel.fcmToken!.isEmpty
-              ? await NotificationService.getToken()
-              : userModel.fcmToken);
+                ? await NotificationService.getToken()
+                : userModel.fcmToken);
       userModel.fcmToken = fcmToken;
 
       final headers = await getHeaders();
@@ -472,7 +488,7 @@ class EditProfileProvider extends ChangeNotifier {
 
       print('[EDIT_PROFILE] updateCustomerProfile body: $body');
 
-      final response = await http.put(
+      final response = await authHttp.put(
         Uri.parse('${AppConst.defaultBaseUrl}co/customers/$customerId'),
         headers: headers,
         body: jsonEncode(body),
@@ -526,7 +542,7 @@ class EditProfileProvider extends ChangeNotifier {
         'profilePicUrl': userModel.profilePictureURL ?? '',
       };
 
-      final response = await http.put(
+      final response = await authHttp.put(
         Uri.parse(
           '${AppConst.defaultBaseUrl}co/customers/updateCustomerProfilePic',
         ),

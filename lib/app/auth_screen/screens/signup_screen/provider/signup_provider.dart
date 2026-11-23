@@ -6,7 +6,6 @@ import 'package:jippymart_customer/constant/show_toast_dialog.dart';
 import 'package:jippymart_customer/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -14,6 +13,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
 import 'package:provider/provider.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class SignupProvider extends ChangeNotifier {
   // Controllers
@@ -82,7 +82,7 @@ class SignupProvider extends ChangeNotifier {
       print('[SIGNUP] updateCustomerProfile body: $profileData');
 
       final headers = await getHeaders();
-      final response = await http
+      final response = await authHttp
           .put(
             Uri.parse('${AppConst.defaultBaseUrl}co/customers/$customerId'),
             headers: headers,

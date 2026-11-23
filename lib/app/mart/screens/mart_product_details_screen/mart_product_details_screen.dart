@@ -17,7 +17,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/color_const.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:provider/provider.dart';
-import 'package:http/http.dart' as http;
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartProductDetailsScreen extends StatefulWidget {
   final dynamic product;
@@ -92,7 +92,7 @@ class _MartProductDetailsScreenState extends State<MartProductDetailsScreen>
   Future<void> _fetchBrandData() async {
     if (widget.product.brandID != null && widget.product.brandID!.isNotEmpty) {
       try {
-        final response = await http.get(
+        final response = await authHttp.get(
           Uri.parse(
             '${AppConst.baseUrl}mobile/brands/${widget.product.brandID}',
           ),

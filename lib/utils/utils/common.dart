@@ -32,29 +32,49 @@ Future<void> saveAuthToken({
   if (accessToken.trim().isEmpty) return;
 
   final formatted = formatAuthToken(accessToken, tokenType: tokenType);
+
+  // A refresh response may not rotate the refresh token. Never erase a valid
+  // refresh token just because the caller passed an empty value.
+  var effectiveRefreshToken = refreshToken;
+  if (effectiveRefreshToken.trim().isEmpty) {
+    final existing = await getAuthTokens();
+    effectiveRefreshToken = existing?['refreshToken'] ?? '';
+  }
+
   final tokenMap = {
     'accessToken': formatted,
-    'refreshToken': refreshToken,
+    'refreshToken': effectiveRefreshToken,
   };
 
   await writeSecureStorage('auth_token_map', jsonEncode(tokenMap));
   await writeSecureStorage('api_token', formatted);
 }
 
-/// Get saved tokens
+/// Get saved tokens.
+///
+/// Falls back to the legacy `api_token` entry so sessions created before the
+/// refresh-token support was added still send an `Authorization` header.
 Future<Map<String, String>?> getAuthTokens() async {
   final mapString = await readSecureStorage('auth_token_map');
-  if (mapString == null || mapString.isEmpty) return null;
-
-  try {
-    final map = jsonDecode(mapString) as Map<String, dynamic>;
-    return {
-      'accessToken': map['accessToken']?.toString() ?? '',
-      'refreshToken': map['refreshToken']?.toString() ?? '',
-    };
-  } catch (_) {
-    return null;
+  if (mapString != null && mapString.isNotEmpty) {
+    try {
+      final map = jsonDecode(mapString) as Map<String, dynamic>;
+      final accessToken = map['accessToken']?.toString() ?? '';
+      final refreshToken = map['refreshToken']?.toString() ?? '';
+      if (accessToken.trim().isNotEmpty) {
+        return {'accessToken': accessToken, 'refreshToken': refreshToken};
+      }
+    } catch (_) {
+      // Fall through to the legacy token below.
+    }
   }
+
+  final legacyToken = await readSecureStorage('api_token');
+  if (legacyToken != null && legacyToken.trim().isNotEmpty) {
+    return {'accessToken': legacyToken.trim(), 'refreshToken': ''};
+  }
+
+  return null;
 }
 
 /// Remove token on logout

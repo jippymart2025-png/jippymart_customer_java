@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:paytmpayments_allinonesdk/paytmpayments_allinonesdk.dart';
 
 import 'package:jippymart_customer/constant/constant.dart';
 
 import '../utils/utils/app_constant.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 /// Thin Paytm API + SDK wrapper.
 ///
@@ -17,8 +17,7 @@ import '../utils/utils/app_constant.dart';
 /// - Ask backend for final order status (server side verification)
 class PaytmService {
   PaytmService._();
-  static final PaytmPaymentsAllinonesdk _paytmSdk =
-      PaytmPaymentsAllinonesdk();
+  static final PaytmPaymentsAllinonesdk _paytmSdk = PaytmPaymentsAllinonesdk();
 
   /// Fallback MID (if backend doesn't return one).
   /// Prefer using the MID returned by `/paytm/initiate`.
@@ -41,7 +40,7 @@ class PaytmService {
   }) async {
     try {
       final uri = Uri.parse("${_baseUrl}paytm/initiate");
-      final response = await http
+      final response = await authHttp
           .post(
             uri,
             headers: const {
@@ -114,10 +113,7 @@ class PaytmService {
     } catch (e) {
       // ignore: avoid_print
       print("Paytm startTransaction error: $e");
-      return <dynamic, dynamic>{
-        'error': true,
-        'message': e.toString(),
-      };
+      return <dynamic, dynamic>{'error': true, 'message': e.toString()};
     }
   }
 
@@ -141,7 +137,9 @@ class PaytmService {
       // Must call Paytm status API (server-side), not local DB order row.
       // Backend route: GET /paytm/status/{orderId}
       final uri = Uri.parse("${_baseUrl}paytm/status/$orderId");
-      final response = await http.get(uri).timeout(const Duration(seconds: 30));
+      final response = await authHttp
+          .get(uri)
+          .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
         return null;

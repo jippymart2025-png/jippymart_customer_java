@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:jippymart_customer/app/address_screens/provider/address_list_provider.dart';
 import 'package:jippymart_customer/app/chat_screens/chat_screen.dart';
@@ -13,6 +12,7 @@ import 'package:jippymart_customer/themes/responsive.dart';
 import 'package:jippymart_customer/utils/network_image_widget.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class DriverInboxScreen extends StatefulWidget {
   const DriverInboxScreen({super.key, required this.userId});
@@ -68,7 +68,7 @@ class _DriverInboxScreenState extends State<DriverInboxScreen> {
         },
       );
 
-      final response = await http.get(
+      final response = await authHttp.get(
         uri,
         headers: {
           'Content-Type': 'application/json',
@@ -131,7 +131,7 @@ class _DriverInboxScreenState extends State<DriverInboxScreen> {
         },
       );
 
-      final response = await http.get(
+      final response = await authHttp.get(
         uri,
         headers: {
           'Content-Type': 'application/json',

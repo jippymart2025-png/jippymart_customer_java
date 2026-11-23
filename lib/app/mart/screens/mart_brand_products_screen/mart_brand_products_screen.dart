@@ -12,7 +12,7 @@ import 'package:get/get.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:provider/provider.dart';
-import 'package:http/http.dart' as http;
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartBrandProductsScreen extends StatefulWidget {
   final String brandID;
@@ -50,7 +50,7 @@ class _MartBrandProductsScreenState extends State<MartBrandProductsScreen> {
 
   Future<void> _fetchBrandData() async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mobile/brands/${widget.brandID}'),
         headers: await getHeaders(),
       );

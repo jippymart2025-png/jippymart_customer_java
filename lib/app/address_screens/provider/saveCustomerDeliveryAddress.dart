@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import '../../../utils/utils/app_constant.dart';
 import '../../../utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 Future<int?> saveCustomerDeliveryAddress({
   required int customerId,
@@ -18,7 +18,7 @@ Future<int?> saveCustomerDeliveryAddress({
       '${AppConst.defaultBaseUrl}co/customers/saveCustomerDeliveryAddress',
     );
 
-    final response = await http.post(
+    final response = await authHttp.post(
       uri,
       headers: {...await getHeaders()},
       body: jsonEncode({

@@ -112,6 +112,7 @@ class LoginProvider extends ChangeNotifier {
         headers: headers,
         body: json.encode({'mobileNumber': phone}),
         timeout: _authTimeout,
+        allowTokenRefresh: false,
       );
 
       if (httpResponse == null) {
@@ -198,6 +199,7 @@ class LoginProvider extends ChangeNotifier {
         headers: headers,
         body: json.encode({'mobileNumber': fullPhoneNumber, 'otp': otp}),
         timeout: _authTimeout,
+        allowTokenRefresh: false,
       );
 
       if (httpResponse == null) {
@@ -488,6 +490,7 @@ class LoginProvider extends ChangeNotifier {
         headers: headers,
         body: json.encode({'mobileNumber': fullPhoneNumber}),
         timeout: _authTimeout,
+        allowTokenRefresh: false,
       );
 
       if (httpResponse == null) {

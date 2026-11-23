@@ -56,6 +56,7 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../../../models/DeliveryCharge.dart';
 import '../../address_screens/screens/address_list_screen.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 /// Price update result for cart price validation
 enum PriceStatus { noChange, priceChanged, productNotFound, error }
@@ -2619,7 +2620,7 @@ class CartControllerProvider extends ChangeNotifier {
         'admin_surge_fee': adminFee,
       };
       debugPrint("billingPayload ${billingPayload} ");
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}order-billing'),
         headers: await getHeaders(),
         body: json.encode(billingPayload),
@@ -2798,7 +2799,7 @@ class CartControllerProvider extends ChangeNotifier {
   // Add this method if it's missing:
   Future<Map<String, dynamic>?> _fetchMartDeliveryChargeSettings() async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mobile/settings/mart-delivery-charge'),
         headers: await getHeaders(),
       );
@@ -2850,8 +2851,9 @@ class CartControllerProvider extends ChangeNotifier {
           final cart = await CartApiService.getCart(customerId);
           if (cart != null && cart.items.isNotEmpty) {
             final List<CartProductModel> serverCartItems = [];
-            final currentLocalItems =
-                List<CartProductModel>.from(HomeProvider.cartItem);
+            final currentLocalItems = List<CartProductModel>.from(
+              HomeProvider.cartItem,
+            );
 
             for (final item in cart.items) {
               final unitPrice = item.quantity > 0
@@ -2868,7 +2870,8 @@ class CartControllerProvider extends ChangeNotifier {
                   (e) =>
                       e.id == itemId ||
                       (item.variantOptionId != null &&
-                          (e.id == '${item.productId}~${item.variantOptionId}' ||
+                          (e.id ==
+                                  '${item.productId}~${item.variantOptionId}' ||
                               e.variantInfo?.variantId ==
                                   item.variantOptionId.toString())),
                 );
@@ -2911,7 +2914,8 @@ class CartControllerProvider extends ChangeNotifier {
                   price: unitPrice.toStringAsFixed(2),
                   discountPrice: existingLocal?.discountPrice ?? '0.0',
                   merchantPrice: existingLocal?.merchantPrice,
-                  vendorID: cart.outletId?.toString() ?? existingLocal?.vendorID,
+                  vendorID:
+                      cart.outletId?.toString() ?? existingLocal?.vendorID,
                   vendorName: existingLocal?.vendorName,
                   quantity: item.quantity,
                   extrasPrice: existingLocal?.extrasPrice,
@@ -5705,7 +5709,7 @@ class CartControllerProvider extends ChangeNotifier {
       // ✅ Single loader start
       ShowToastDialog.showLoader("Processing payment...".tr);
 
-      final response = await http
+      final response = await authHttp
           .post(
             Uri.parse('${AppConst.baseUrl}paytm/initiate'),
             headers: await getHeaders(),
@@ -5820,7 +5824,7 @@ class CartControllerProvider extends ChangeNotifier {
 
   Future<bool> _confirmPayment(String orderId) async {
     for (int i = 0; i < 4; i++) {
-      final res = await http.post(
+      final res = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}paytm/confirm'),
         headers: await getHeaders(),
         body: jsonEncode({"orderId": orderId}),
@@ -6264,7 +6268,7 @@ class CartControllerProvider extends ChangeNotifier {
 
         // 🔑 OPTIMIZATION: Make API call with optimized timeout (works in background)
         // http package works in background, so this will execute even if app is backgrounded
-        final response = await http
+        final response = await authHttp
             .post(
               Uri.parse('${AppConst.baseUrl}mobile/orders'),
               headers: headers,
@@ -6657,7 +6661,7 @@ class CartControllerProvider extends ChangeNotifier {
   Future<void> markCouponAsUsed(String couponId) async {
     try {
       await SqlStorageConst.getFirebaseId(); // Get user ID for authentication context
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}mobile/coupons/$couponId/used'),
         headers: await getHeaders(),
       );

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/models/user_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 Future<List<ShippingAddress>> getCustomerDeliveryAddresses({
   required int customerId,
@@ -13,7 +13,7 @@ Future<List<ShippingAddress>> getCustomerDeliveryAddresses({
       '${AppConst.defaultBaseUrl}co/customers/getCustomerDeliveryAddresses',
     ).replace(queryParameters: {'customerId': customerId.toString()});
 
-    final response = await http
+    final response = await authHttp
         .get(uri, headers: {...await getHeaders()})
         .timeout(const Duration(seconds: 15));
 

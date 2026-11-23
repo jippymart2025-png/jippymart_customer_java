@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import 'package:jippymart_customer/models/coin_ledger_model.dart';
 import 'package:jippymart_customer/models/customer_wallet_model.dart';
@@ -9,6 +8,7 @@ import 'package:jippymart_customer/utils/preferences.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 /// Wallet & Coin API service (contract only; backend implementation out of scope).
 /// Uses [AppConst.baseUrl] and auth from [getHeaders] (SqlStorageConst.getAuthToken).
@@ -32,7 +32,7 @@ class WalletApiService {
         return null;
       }
       final uri = Uri.parse('${_base}co/customers/wallet/$customerId');
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await _headers())
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return null;
@@ -62,7 +62,7 @@ class WalletApiService {
         return [];
       }
       final uri = Uri.parse('${_base}co/wallet/transactions/$customerId');
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await _headers())
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return [];
@@ -112,7 +112,7 @@ class WalletApiService {
       if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
         body['idempotency_key'] = idempotencyKey;
       }
-      final response = await http
+      final response = await authHttp
           .post(
             Uri.parse('${_base}wallet/coins/redeem'),
             headers: await _headers(),
@@ -140,7 +140,7 @@ class WalletApiService {
       if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
         body['idempotency_key'] = idempotencyKey;
       }
-      final response = await http
+      final response = await authHttp
           .post(
             Uri.parse('${_base}referral/apply-code'),
             headers: await _headers(),
@@ -211,7 +211,7 @@ class WalletApiService {
       final uri = Uri.parse(
         '${AppConst.defaultBaseUrl}co/customers/daily-streak/$customerId',
       ).replace(queryParameters: {'date': _todayDateParam()});
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await _headers())
           .timeout(const Duration(seconds: 15));
       final map = json.decode(response.body) as Map<String, dynamic>?;
@@ -273,8 +273,8 @@ class WalletApiService {
     required int transferPoints,
     required int createdBy,
   }) async {
-    final response = await http.post(
-      Uri.parse('${AppConst.baseUrl}/api/co/customers/wallet/transfer'),
+    final response = await authHttp.post(
+      Uri.parse('${AppConst.baseUrl}co/customers/wallet/transfer'),
       headers: await getHeaders(),
       body: jsonEncode({
         'senderCustomerId': senderCustomerId,

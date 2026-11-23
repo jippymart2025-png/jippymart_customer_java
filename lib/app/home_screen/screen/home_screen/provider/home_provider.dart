@@ -21,7 +21,6 @@ import 'package:jippymart_customer/models/user_model.dart';
 import 'package:jippymart_customer/models/vendor_model.dart';
 import 'package:jippymart_customer/utils/fire_store_utils.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/models/BannerModel.dart';
 import 'package:jippymart_customer/services/cart_provider.dart';
@@ -35,6 +34,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jippymart_customer/utils/location_zone_navigation.dart';
 import 'package:jippymart_customer/app/location_permission_screen/provider/location_permission_provider.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class HomeProvider extends ChangeNotifier {
   // Constants and static properties
@@ -715,7 +715,7 @@ class HomeProvider extends ChangeNotifier {
 
       final headers = await getHeaders();
 
-      final response = await http
+      final response = await authHttp
           .get(url, headers: headers)
           .timeout(_networkTimeout);
 

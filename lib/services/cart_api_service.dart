@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/models/customer_cart_model.dart';
 import 'package:jippymart_customer/models/customer_checkout_model.dart';
 import 'package:jippymart_customer/models/payment_model/active_payment_mode_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class CartApiService {
   CartApiService._();
@@ -33,7 +33,7 @@ class CartApiService {
       debugPrint('[CartApi] POST $uri');
       debugPrint('[CartApi] body: ${jsonEncode(body)}');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders(), body: jsonEncode(body))
           .timeout(const Duration(seconds: 15));
 
@@ -78,7 +78,7 @@ class CartApiService {
 
       print('[CartApi] GET $uri');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 15));
 
@@ -129,7 +129,7 @@ class CartApiService {
       debugPrint('[CartApi] POST $uri');
       debugPrint('[CartApi] body: $body');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders(), body: jsonEncode(body))
           .timeout(const Duration(seconds: 20));
 
@@ -188,7 +188,7 @@ class CartApiService {
 
       print('[CartApi] GET $uri');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 15));
 
@@ -233,7 +233,7 @@ class CartApiService {
       print('[CartApi] POST $uri');
       print('[CartApi] body: ${jsonEncode(payload)}');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders(), body: jsonEncode(payload))
           .timeout(const Duration(seconds: 20));
 
@@ -289,7 +289,7 @@ class CartApiService {
 
       print('[CartApi] GET $uri');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 20));
 

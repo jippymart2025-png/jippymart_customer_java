@@ -16,8 +16,7 @@
 // import 'package:get/get.dart';
 // import 'package:jippymart_customer/utils/utils/app_constant.dart';
 // import 'package:jippymart_customer/utils/utils/common.dart';
-// import 'package:http/http.dart' as http;
-//
+// //
 // class MartProvider extends ChangeNotifier {
 //   //NEW SECTION
 //   Map<String, List<MartItemModel>> categoryProductsMap =
@@ -2070,7 +2069,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
-import 'package:http/http.dart' as http;
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartProvider extends ChangeNotifier {
   // ── Services ────────────────────────────────────────────────────────────────
@@ -2433,7 +2432,7 @@ class MartProvider extends ChangeNotifier {
   // ── Delivery settings ─────────────────────────────────────────────────────────
   Future<void> fetchDeliverySettings() async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mobile/settings/mart-delivery-charge'),
         headers: await getHeaders(),
       );

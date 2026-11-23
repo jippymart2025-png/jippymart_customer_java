@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/constant/category_config.dart';
 import 'package:jippymart_customer/constant/constant.dart';
 import 'package:jippymart_customer/models/vendor_category_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class ViewAllCategoryProvider extends ChangeNotifier {
   static const Duration _networkTimeout = Duration(seconds: 12);
@@ -28,7 +28,7 @@ class ViewAllCategoryProvider extends ChangeNotifier {
       final uri = Uri.parse(
         '${AppConst.defaultBaseUrl}fm/getHomeOrAllCategories?filter=ALL',
       );
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: headers)
           .timeout(_networkTimeout);
 

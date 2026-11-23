@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:jippymart_customer/models/payment_model/razorpay_model.dart';
 import 'package:jippymart_customer/payment/createRazorPayOrderModel.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/common.dart';
 
 import '../constant/constant.dart';
 import '../utils/utils/app_constant.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class RazorPayController {
   Future<CreateRazorPayOrderModel?> createOrderRazorPay({
@@ -33,7 +33,7 @@ class RazorPayController {
       };
       print("📦 Request URL: $url");
       print("📦 Request Body: $bodyJson");
-      final response = await http
+      final response = await authHttp
           .post(Uri.parse(url), headers: headers, body: jsonEncode(bodyJson))
           .timeout(Duration(seconds: 30)); // Add timeout
 

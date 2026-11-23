@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/app/mart/provider/category_details_provider.dart';
 import 'package:jippymart_customer/models/mart_subcategory_model.dart';
 import 'package:jippymart_customer/models/mart_item_model.dart';
@@ -12,6 +11,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/color_const.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:provider/provider.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartCategoryDetailScreen extends StatelessWidget {
   const MartCategoryDetailScreen({super.key});
@@ -739,7 +739,7 @@ class MartCategoryDetailScreen extends StatelessWidget {
       print('[PRODUCT STREAM] 🌐 Making API request to: ${uri.toString()}');
 
       // Make the API request
-      final response = await http.get(uri, headers: await getHeaders());
+      final response = await authHttp.get(uri, headers: await getHeaders());
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseData = json.decode(response.body);

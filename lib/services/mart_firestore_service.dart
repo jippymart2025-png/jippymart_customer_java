@@ -6,11 +6,11 @@ import 'package:jippymart_customer/models/mart_item_model.dart';
 import 'package:jippymart_customer/models/mart_subcategory_model.dart';
 import 'package:jippymart_customer/models/mart_vendor_model.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/services/api_queue_manager.dart';
 import 'package:jippymart_customer/services/cache_manager.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartFirestoreService extends GetxService {
   // Firebase Firestore instance
@@ -39,7 +39,7 @@ class MartFirestoreService extends GetxService {
 
   Future<List<MartItemModel>> _fetchTrendingItemsFromApi(int limit) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-items/trending'),
         headers: await getHeaders(),
       );
@@ -171,7 +171,7 @@ class MartFirestoreService extends GetxService {
 
   Future<List<MartItemModel>> _fetchFeaturedItemsFromApi(int limit) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-items/featured'),
         headers: await getHeaders(),
       );
@@ -217,7 +217,7 @@ class MartFirestoreService extends GetxService {
 
   Future<List<MartItemModel>> _fetchItemsOnSaleFromApi(int limit) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-items/on-sale'),
         headers: await getHeaders(),
       );
@@ -259,7 +259,7 @@ class MartFirestoreService extends GetxService {
     try {
       print('[MART API] 🔍 Searching for items: "$searchQuery"');
       // Make API request with search query parameter
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(
           '${AppConst.baseUrl}mart-items/search?searchQuery=$searchQuery',
         ),
@@ -490,7 +490,7 @@ class MartFirestoreService extends GetxService {
   Future<List<MartCategoryModel>> _fetchHomepageCategoriesFromApi() async {
     try {
       print('[MART API] 🏠 Fetching homepage categories from API...');
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-items/categoryhome'),
         headers: await getHeaders(),
       );
@@ -585,7 +585,7 @@ class MartFirestoreService extends GetxService {
       final url =
           '${AppConst.baseUrl}mart-items/sub_category?parent_category_id=$parentCategoryId';
       print('getSubcategoriesByParent $url');
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(url),
         headers: await getHeaders(),
       );
@@ -721,7 +721,7 @@ class MartFirestoreService extends GetxService {
       print('[MART API] 🔥 Fetching all homepage subcategories from API...');
 
       final url = '${AppConst.baseUrl}mart-items/sub_category_home';
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(url),
         headers: await getHeaders(),
       );
@@ -872,7 +872,7 @@ class MartFirestoreService extends GetxService {
       final url =
           '${AppConst.baseUrl}mart-items/searchSubcategories?query=${Uri.encodeComponent(searchQuery)}&limit=$limit';
 
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(url),
         headers: await getHeaders(),
       );
@@ -986,7 +986,7 @@ class MartFirestoreService extends GetxService {
       final url =
           '${AppConst.baseUrl}mart-items/searchCategories?query=${Uri.encodeComponent(searchQuery)}';
 
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(url),
         headers: await getHeaders(),
       );
@@ -1332,7 +1332,7 @@ class MartFirestoreService extends GetxService {
           if (martId != null && martId.isNotEmpty) {
             url += '?martId=$martId';
           }
-          final response = await http.get(
+          final response = await authHttp.get(
             Uri.parse(url),
             headers: await getHeaders(),
           );
@@ -1443,7 +1443,7 @@ class MartFirestoreService extends GetxService {
       ).replace(queryParameters: queryParams);
 
       // Make API request
-      final response = await http.get(uri, headers: await getHeaders());
+      final response = await authHttp.get(uri, headers: await getHeaders());
 
       print(
         '[MART API] 🏪 API request completed with status: ${response.statusCode}',
@@ -1737,7 +1737,7 @@ class MartFirestoreService extends GetxService {
     try {
       print('[MART API] 📂 Fetching unique sections from API...');
 
-      final response = await http
+      final response = await authHttp
           .get(
             Uri.parse('${AppConst.baseUrl}mart-items/sections'),
             headers: await getHeaders(),
@@ -1804,7 +1804,7 @@ class MartFirestoreService extends GetxService {
       ).replace(queryParameters: queryParams);
 
       // Make API request
-      final response = await http.get(uri, headers: await getHeaders());
+      final response = await authHttp.get(uri, headers: await getHeaders());
       print(
         '[MART API] 🛍️ API request completed with status: ${response.statusCode}',
       );
@@ -1887,7 +1887,7 @@ class MartFirestoreService extends GetxService {
   Future<List<MartItemModel>> getMartItems() async {
     try {
       print('[MART API] 🛍️ Fetching all mart items from API...');
-      final response = await http
+      final response = await authHttp
           .get(
             Uri.parse('${AppConst.baseUrl}mart-items/all'),
             headers: await getHeaders(),
@@ -2074,7 +2074,7 @@ class MartFirestoreService extends GetxService {
     try {
       print('[MART API] 🔍 Getting item by ID: $itemId');
 
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-items/getItemById?id=$itemId'),
         headers: await getHeaders(),
       );
@@ -2204,7 +2204,7 @@ class MartFirestoreService extends GetxService {
             },
           );
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(
             const Duration(seconds: 10),
@@ -2444,7 +2444,7 @@ class MartFirestoreService extends GetxService {
   ) async {
     try {
       print('[MART API] 🔍 Fetching items for brand: $brandID');
-      final response = await http
+      final response = await authHttp
           .get(
             Uri.parse(
               '${AppConst.baseUrl}mart-items/by-brand?brandId=$brandID',
@@ -2557,7 +2557,7 @@ class MartFirestoreService extends GetxService {
           );
 
       // Make the API call
-      final response = await http.get(url, headers: await getHeaders());
+      final response = await authHttp.get(url, headers: await getHeaders());
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseData = json.decode(response.body);

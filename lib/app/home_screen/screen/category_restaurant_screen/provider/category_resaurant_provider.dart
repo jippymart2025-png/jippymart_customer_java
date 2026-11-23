@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'package:jippymart_customer/app/home_screen/screen/home_screen/provider/home_provider.dart';
@@ -10,6 +9,7 @@ import 'package:jippymart_customer/models/vendor_category_model.dart';
 import 'package:jippymart_customer/models/vendor_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class CategoryRestaurantProvider extends ChangeNotifier {
   // ── State ────────────────────────────────────────────────
@@ -59,7 +59,7 @@ class CategoryRestaurantProvider extends ChangeNotifier {
       '${isDining != null ? '&isDining=$isDining' : ''}',
     );
 
-    final response = await http.get(uri, headers: await getHeaders());
+    final response = await authHttp.get(uri, headers: await getHeaders());
 
     if (response.statusCode == 200) {
       return json.decode(response.body) as Map<String, dynamic>;

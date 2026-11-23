@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class TermsApiService {
   static const String appTypeCustomer = 'customer';
@@ -21,7 +21,7 @@ class TermsApiService {
         '?appType=$appType&appPolicyType=$appPolicyType',
       );
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 12));
 

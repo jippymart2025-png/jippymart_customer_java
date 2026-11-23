@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:jippymart_customer/models/mart_category_model.dart';
 import 'package:jippymart_customer/models/mart_item_model.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartSearchProvider extends ChangeNotifier {
   // Search state
@@ -75,7 +75,7 @@ class MartSearchProvider extends ChangeNotifier {
         },
       );
       print('[MART_SEARCH] 📡 API URL: $uri');
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 10));
       print('[MART_SEARCH] 📡 API Response Status: ${response.statusCode}');
@@ -165,11 +165,8 @@ class MartSearchProvider extends ChangeNotifier {
 
       print('[MART_SEARCH] 📡 API URL: $uri');
 
-      final response = await http
-          .get(
-            uri,
-            headers: await getHeaders(),
-          )
+      final response = await authHttp
+          .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 10));
 
       print('[MART_SEARCH] 📡 API Response Status: ${response.statusCode}');
@@ -298,11 +295,8 @@ class MartSearchProvider extends ChangeNotifier {
 
       print('[MART_SEARCH] 📡 API URL: $uri');
 
-      final response = await http
-          .get(
-            uri,
-            headers: await getHeaders(),
-          )
+      final response = await authHttp
+          .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 10));
 
       print('[MART_SEARCH] 📡 API Response Status: ${response.statusCode}');
@@ -348,7 +342,7 @@ class MartSearchProvider extends ChangeNotifier {
   Future<List<Map<String, dynamic>>> getTrendingSearches() async {
     try {
       print('[MART_SEARCH] 🔥 Fetching trending searches from API...');
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}trending-searches'),
         headers: await getHeaders(),
       );

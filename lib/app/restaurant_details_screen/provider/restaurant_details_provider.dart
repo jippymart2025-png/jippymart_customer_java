@@ -26,9 +26,9 @@ import 'package:get/get.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
-import 'package:http/http.dart' as http;
 
 import '../../group_order_section/service/group_order_api_service.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 /// STATIC HELPER METHODS - Moved outside the class
 class RestaurantApiHelper {
@@ -127,7 +127,7 @@ class RestaurantApiHelper {
     try {
       String url = "${AppConst.baseUrl}div/coupons/active";
       debugPrint("getActiveCoupons $url");
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(url),
         headers: await getHeaders(),
       );
@@ -240,7 +240,7 @@ class RestaurantApiHelper {
       final stopwatch = Stopwatch()..start();
       debugPrint('Outlet details API: $uri');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 10));
 
@@ -358,7 +358,7 @@ class RestaurantApiHelper {
     debugPrint('[OUTLET_API] URL: $uri');
 
     try {
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 15));
 
@@ -1637,8 +1637,9 @@ class RestaurantDetailsProvider extends ChangeNotifier {
 
       // Convert server cart items to CartProductModel and load into local cart
       final List<CartProductModel> serverCartItems = [];
-      final currentLocalItems =
-          List<CartProductModel>.from(HomeProvider.cartItem);
+      final currentLocalItems = List<CartProductModel>.from(
+        HomeProvider.cartItem,
+      );
 
       for (final item in cart.items) {
         final unitPrice = item.quantity > 0
@@ -1666,9 +1667,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
         ProductModel? matchedProduct;
         try {
           matchedProduct = productList.firstWhere(
-            (p) =>
-                p.id != null &&
-                p.id.toString() == item.productId.toString(),
+            (p) => p.id != null && p.id.toString() == item.productId.toString(),
           );
         } catch (_) {
           matchedProduct = null;
@@ -1713,8 +1712,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
 
         // Resolve photo
         String? resolvedPhoto;
-        if (item.productImage != null &&
-            item.productImage!.trim().isNotEmpty) {
+        if (item.productImage != null && item.productImage!.trim().isNotEmpty) {
           resolvedPhoto = item.productImage;
         } else if (existingLocal?.photo != null &&
             existingLocal!.photo!.trim().isNotEmpty) {
@@ -2231,8 +2229,8 @@ class RestaurantDetailsProvider extends ChangeNotifier {
     // RESOLVE IDS
     // ------------------------------------------------------------
     final productId = productModel.id?.toString() ?? '';
-    final vendorId = (productModel.vendorID != null &&
-            productModel.vendorID!.isNotEmpty)
+    final vendorId =
+        (productModel.vendorID != null && productModel.vendorID!.isNotEmpty)
         ? productModel.vendorID!
         : (vendorModel.id?.toString() ?? '');
 
@@ -2242,7 +2240,8 @@ class RestaurantDetailsProvider extends ChangeNotifier {
 
     final numericProductId = _resolveNumericProductId(productModel);
 
-    final outletId = int.tryParse(vendorId) ??
+    final outletId =
+        int.tryParse(vendorId) ??
         int.tryParse(vendorModel.id?.toString() ?? '');
 
     // ------------------------------------------------------------
@@ -2389,8 +2388,8 @@ class RestaurantDetailsProvider extends ChangeNotifier {
         if (selectedAddOns.contains(productModel.addOnsTitle![i]) &&
             i < productModel.addOnsPrice!.length) {
           // Use the add-on's option ID from the preserved list
-          final String? variantOptionId =
-              productModel.addOnsOptionId?.elementAtOrNull(i);
+          final String? variantOptionId = productModel.addOnsOptionId
+              ?.elementAtOrNull(i);
 
           if (variantOptionId == null || variantOptionId.isEmpty) {
             debugPrint(
@@ -2517,16 +2516,17 @@ class RestaurantDetailsProvider extends ChangeNotifier {
       existingCartProduct = null;
     }
 
-    final String resolvedVendorId = (productModel.vendorID != null &&
-            productModel.vendorID!.isNotEmpty)
+    final String resolvedVendorId =
+        (productModel.vendorID != null && productModel.vendorID!.isNotEmpty)
         ? productModel.vendorID!
         : (vendorModel.id != null && vendorModel.id!.isNotEmpty
-            ? vendorModel.id!
-            : (outletId != null && outletId > 0 ? outletId.toString() : ''));
+              ? vendorModel.id!
+              : (outletId != null && outletId > 0 ? outletId.toString() : ''));
 
     final List<dynamic> currentAddons = List<dynamic>.from(selectedAddOns);
 
-    final CartProductModel cartProductModel = existingCartProduct ??
+    final CartProductModel cartProductModel =
+        existingCartProduct ??
         (CartProductModel()
           ..id = productId.isNotEmpty
               ? productId

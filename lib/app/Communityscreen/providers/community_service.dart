@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../../utils/utils/app_constant.dart';
 import '../../../utils/utils/common.dart';
 import '../models/listofcommunity.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class CommunityService {
   static const String _baseUrl =
@@ -29,7 +30,7 @@ class CommunityService {
     required int customerId,
     required int communityId,
   }) async {
-    final response = await http.post(
+    final response = await authHttp.post(
       Uri.parse(
         "${AppConst.defaultBaseUrl}co/community-order/AddOrDropMembersFromCommunity",
       ),

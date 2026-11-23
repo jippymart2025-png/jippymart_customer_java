@@ -17,8 +17,8 @@ import 'package:jippymart_customer/utils/mart_zone_utils.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class AddressListProvider extends ChangeNotifier {
   UserModel userModel = UserModel();
@@ -306,7 +306,7 @@ class AddressListProvider extends ChangeNotifier {
       }
 
       final headers = await getHeaders();
-      final response = await http
+      final response = await authHttp
           .get(
             Uri.parse('${AppConst.defaultBaseUrl}co/customers/$effectiveId'),
             headers: headers,
@@ -657,7 +657,7 @@ class AddressListProvider extends ChangeNotifier {
 
       debugPrint("DELETE URL: $url");
 
-      final response = await http
+      final response = await authHttp
           .delete(Uri.parse(url), headers: headers)
           .timeout(const Duration(seconds: 30));
 
@@ -724,7 +724,7 @@ class AddressListProvider extends ChangeNotifier {
       log("🟢 PUT URL: $url");
       log("🟢 REQUEST BODY: ${jsonEncode(shippingAddresses)}");
 
-      final response = await http
+      final response = await authHttp
           .put(
             Uri.parse(url),
             headers: headers,

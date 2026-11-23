@@ -24,10 +24,10 @@ import 'package:jippymart_customer/utils/fire_store_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../../models/cart_product_model.dart';
 import '../../../auth_screen/phone_number_screen.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key});
@@ -664,7 +664,7 @@ class _OrderScreenState extends State<OrderScreen>
 
   Future<double?> fetchOrderSergeFee(String orderId) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(
           '${AppConst.baseUrl}mobile/orders/$orderId/billing/surge-fee',
         ),

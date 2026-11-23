@@ -9,11 +9,11 @@ import 'package:jippymart_customer/models/vendor_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/services/cache_manager.dart';
 import 'package:jippymart_customer/services/api_queue_manager.dart';
 
 import '../../../models/FavouriteRestaurantResponse.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class FavouriteProvider extends ChangeNotifier {
   static const Duration _networkTimeout = Duration(seconds: 15);
@@ -207,7 +207,7 @@ class FavouriteProvider extends ChangeNotifier {
         '${AppConst.defaultBaseUrl}fm/customer/favorites/getFavoriteRecentFrequentOutlets',
       ).replace(queryParameters: {'customerId': customerId.toString()});
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(_networkTimeout);
 
@@ -277,7 +277,7 @@ class FavouriteProvider extends ChangeNotifier {
     required int outletId,
   }) async {
     try {
-      final response = await http
+      final response = await authHttp
           .post(
             Uri.parse(
               '${AppConst.defaultBaseUrl}fm/customer/favorites/toggleFavouriteOutletOrProduct',
@@ -323,7 +323,7 @@ class FavouriteProvider extends ChangeNotifier {
 
       if (userId == null) return [];
 
-      final response = await http
+      final response = await authHttp
           .get(
             Uri.parse(
               '${AppConst.defaultBaseUrl}fm/customer/favorites/getFavoriteProducts?customerId=$userId',
@@ -422,7 +422,7 @@ class FavouriteProvider extends ChangeNotifier {
 
       debugPrint("BODY: ${jsonEncode(body)}");
 
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse(url),
         headers: await getHeaders(),
         body: jsonEncode(body),
@@ -442,7 +442,7 @@ class FavouriteProvider extends ChangeNotifier {
 
       if (userId == null || productId.isEmpty) return;
 
-      final response = await http
+      final response = await authHttp
           .delete(
             Uri.parse('${AppConst.baseUrl}favorites/items/$userId/$productId'),
             headers: await getHeaders(),

@@ -17,6 +17,7 @@ import 'package:jippymart_customer/utils/fire_store_utils.dart';
 import 'package:jippymart_customer/utils/network_image_widget.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
 import 'package:http/http.dart' as http;
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 import 'dart:convert'; // Add this import
 
 class RestaurantInboxScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _RestaurantInboxScreenState extends State<RestaurantInboxScreen> {
     final uri = Uri.parse(
       '${AppConst.baseUrl}$endpoint',
     ).replace(queryParameters: queryParams);
-    return await http.get(uri, headers: await getHeaders());
+    return await authHttp.get(uri, headers: await getHeaders());
   }
 
   @override

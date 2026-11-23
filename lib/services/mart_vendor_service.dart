@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/models/mart_vendor_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/services/cache_manager.dart';
 import 'package:jippymart_customer/services/api_queue_manager.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MartVendorService {
   // static Future<List<MartVendorModel>> getAllMartVendors({
@@ -197,7 +197,7 @@ class MartVendorService {
 
   static Future<MartVendorModel?> _fetchMartVendorById(String vendorId) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-vendor/$vendorId'),
         headers: await getHeaders(),
       );
@@ -230,7 +230,7 @@ class MartVendorService {
 
   static Future<MartVendorModel?> _fetchDefaultMartVendor() async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-vendor/default'),
         headers: await getHeaders(),
       );
@@ -271,7 +271,7 @@ class MartVendorService {
       print('🔍 [MART_VENDOR_SERVICE] Querying mart vendors for zone: $zoneId');
       print('🌐 [MART_VENDOR_SERVICE] Using API endpoint for zone: $zoneId');
       // Make API call to your endpoint
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}mart-vendor/zone/$zoneId'),
         headers: await getHeaders(),
       );

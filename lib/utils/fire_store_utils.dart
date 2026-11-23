@@ -28,6 +28,7 @@ import 'package:video_compress/video_compress.dart';
 import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/data/repositories/chat_repository.dart';
 import 'package:jippymart_customer/services/api_queue_manager.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 /// Current product price info from Firestore (for reorder with live prices)
 class ProductPriceInfo {
@@ -105,7 +106,6 @@ class OrdersPageResult {
 }
 
 class FireStoreUtils {
-
   // static FirebaseFirestore fireStore = FirebaseFirestore.instance;
   static final bool _isDatabaseHealthy = true;
   static String?
@@ -234,7 +234,7 @@ class FireStoreUtils {
         debugPrint("Vendor API : $uri");
       }
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 10));
 
@@ -425,7 +425,7 @@ class FireStoreUtils {
       dev.log('fetchOrdersFromFirestorePage: $uri');
     }
 
-    final response = await http.get(uri, headers: await getHeaders());
+    final response = await authHttp.get(uri, headers: await getHeaders());
     if (response.statusCode != 200) {
       if (kDebugMode)
         dev.log('fetchOrdersFromFirestorePage: status ${response.statusCode}');
@@ -761,7 +761,7 @@ class FireStoreUtils {
       // Remove null values from the request body
       requestBody.removeWhere((key, value) => value == null);
       // Make the POST request
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}mobile/chat/driver/inbox'),
         headers: await getHeaders(),
         body: json.encode(requestBody),
@@ -783,7 +783,7 @@ class FireStoreUtils {
     ConversationModel conversationModel,
   ) async {
     try {
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}mobile/chat/driver/messages'),
         headers: await getHeaders(),
         body: jsonEncode({
@@ -839,7 +839,7 @@ class FireStoreUtils {
       requestBody.removeWhere((key, value) => value == null);
 
       // Make the POST request
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}mobile/chat/restaurant/inbox'),
         headers: await getHeaders(),
         body: json.encode(requestBody),
@@ -870,7 +870,7 @@ class FireStoreUtils {
     ConversationModel conversationModel,
   ) async {
     try {
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}mobile/chat/restaurant/messages'),
         headers: await getHeaders(),
         body: jsonEncode({
@@ -973,7 +973,7 @@ class FireStoreUtils {
 
   static Future<List<RatingModel>> getVendorReviews(String vendorId) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}vendor/$vendorId/reviews'),
         headers: await getHeaders(),
       );
@@ -1010,7 +1010,7 @@ class FireStoreUtils {
     String productID,
   ) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(
           '${AppConst.baseUrl}reviews/order?orderid=$orderId&productId=$productID',
         ),
@@ -1033,7 +1033,7 @@ class FireStoreUtils {
 
   static Future<Map<String, dynamic>?> getReviewEligibility() async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(
           '${AppConst.baseUrl}reviews/eligibility?customerId=${await SqlStorageConst.getFirebaseId()}',
         ),
@@ -1079,7 +1079,7 @@ class FireStoreUtils {
         payload['comment'] = comment.trim();
       }
 
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}reviews/submit'),
         headers: await getHeaders(),
         body: jsonEncode(payload),
@@ -1110,7 +1110,7 @@ class FireStoreUtils {
   ) async {
     VendorCategoryModel? vendorCategoryModel;
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}firestore/vendor-categories/$categoryId'),
         headers: await getHeaders(),
       );
@@ -1132,7 +1132,7 @@ class FireStoreUtils {
     String attributeId,
   ) async {
     try {
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse('${AppConst.baseUrl}review-attributes/$attributeId'),
         headers: await getHeaders(),
       );
@@ -1160,7 +1160,7 @@ class FireStoreUtils {
     bool isAdded = false;
     try {
       debugPrint("setRatingModel ${ratingModel.toJson()} ");
-      final response = await http.post(
+      final response = await authHttp.post(
         Uri.parse('${AppConst.baseUrl}firestore/ratings'),
         headers: await getHeaders(),
         body: jsonEncode(ratingModel.toJson()),
@@ -1199,7 +1199,7 @@ class FireStoreUtils {
           'restaurant_id=$restaurantId';
       debugPrint('fetchActivePromotions: $apiUrl');
       // Make API call
-      final response = await http.get(
+      final response = await authHttp.get(
         Uri.parse(apiUrl),
         headers: await getHeaders(),
       );
@@ -1457,7 +1457,7 @@ class FireStoreUtils {
       final Uri uri = Uri.parse(baseUrl).replace(queryParameters: queryParams);
       debugPrint('🌐 Fetching products from API: $uri');
       // Make API request
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 30));
 

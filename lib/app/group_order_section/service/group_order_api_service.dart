@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/models/group_order_action_response.dart';
 import 'package:jippymart_customer/models/group_order_checkout_model.dart';
 import 'package:jippymart_customer/models/group_order_invitation_model.dart';
@@ -10,6 +9,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 
 import '../../../constant/show_toast_dialog.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class GroupOrderApiService {
   GroupOrderApiService._();
@@ -24,7 +24,7 @@ class GroupOrderApiService {
 
       debugPrint('[GroupOrderApi] GET $uri');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 30));
 
@@ -85,7 +85,7 @@ class GroupOrderApiService {
     debugPrint("POST : $uri");
     debugPrint("BODY : ${jsonEncode(body)}");
 
-    final response = await http.post(
+    final response = await authHttp.post(
       uri,
       headers: await getHeaders(),
       body: jsonEncode(body),
@@ -158,7 +158,7 @@ class GroupOrderApiService {
       print('[GroupOrderApi] POST $uri');
       print('[GroupOrderApi] body: $body');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders(), body: jsonEncode(body))
           .timeout(const Duration(seconds: 30));
 
@@ -206,7 +206,7 @@ class GroupOrderApiService {
       print('[GroupOrderApi] POST $uri');
       print('[GroupOrderApi] body: $body');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders(), body: jsonEncode(body))
           .timeout(const Duration(seconds: 30));
 
@@ -244,7 +244,7 @@ class GroupOrderApiService {
 
       print('[GroupOrderApi] GET $uri');
 
-      final response = await http
+      final response = await authHttp
           .post(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 30));
 

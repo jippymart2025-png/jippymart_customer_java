@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:jippymart_customer/models/vendor_category_model.dart';
 import 'package:jippymart_customer/utils/utils/app_constant.dart';
-import 'package:http/http.dart' as http;
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/services/cache_manager.dart';
 import 'package:jippymart_customer/services/api_queue_manager.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class CategoryViewProvider extends ChangeNotifier {
   static const Duration _networkTimeout = Duration(seconds: 12);
@@ -43,7 +43,7 @@ class CategoryViewProvider extends ChangeNotifier {
 
       debugPrint('[CATEGORY_API] Fetching home categories from: $url');
 
-      final response = await http
+      final response = await authHttp
           .get(url, headers: headers)
           .timeout(_networkTimeout);
 

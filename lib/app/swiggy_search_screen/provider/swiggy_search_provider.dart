@@ -10,7 +10,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
-import 'package:http/http.dart' as http;
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class SwiggySearchProvider extends ChangeNotifier {
   final TrieSearch trieSearch = TrieSearch();
@@ -42,7 +42,7 @@ class SwiggySearchProvider extends ChangeNotifier {
 
   // Timer for debounce
   Timer? _debounceTimer;
-  
+
   // Batch update flag to prevent multiple notifyListeners
   bool _isUpdating = false;
 
@@ -170,7 +170,7 @@ class SwiggySearchProvider extends ChangeNotifier {
       _notifyIfNotUpdating();
     }
   }
-  
+
   /// Helper to batch notifyListeners calls
   void _notifyIfNotUpdating() {
     if (!_isUpdating) {
@@ -258,7 +258,7 @@ class SwiggySearchProvider extends ChangeNotifier {
     }
 
     _isUpdating = true;
-    
+
     if (!loadMore) {
       // New search
       searchText = query;
@@ -271,7 +271,7 @@ class SwiggySearchProvider extends ChangeNotifier {
       isLoadingMore = true;
       currentPage++;
     }
-    
+
     _isUpdating = false;
     notifyListeners();
 
@@ -290,7 +290,7 @@ class SwiggySearchProvider extends ChangeNotifier {
       );
 
       _isUpdating = true;
-      
+
       if (loadMore) {
         // Append to existing results
         restaurantResults.addAll(searchResults['restaurants']);
@@ -370,7 +370,7 @@ class SwiggySearchProvider extends ChangeNotifier {
 
       print('🌐 Unified API Call: ${uri.toString()}');
 
-      final response = await http
+      final response = await authHttp
           .get(uri, headers: await getHeaders())
           .timeout(const Duration(seconds: 15));
 

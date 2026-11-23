@@ -15,6 +15,7 @@ import 'package:jippymart_customer/utils/utils/app_constant.dart';
 import 'package:jippymart_customer/utils/utils/common.dart';
 import 'package:jippymart_customer/utils/utils/sql_storage_const.dart';
 import 'package:provider/provider.dart';
+import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
 class MyProfileProvider extends ChangeNotifier {
   // ========== Optimized State Management ==========
@@ -176,7 +177,7 @@ class MyProfileProvider extends ChangeNotifier {
       if (kDebugMode) {
         log('[PROFILE_SCREEN] Making DELETE API call for user: $userId');
       }
-      final response = await http.put(
+      final response = await authHttp.put(
         Uri.parse(
           '${AppConst.defaultBaseUrl}co/customers/inActiveAccount?customerId=$userId',
         ),
