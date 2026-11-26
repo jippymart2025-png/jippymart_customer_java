@@ -527,6 +527,25 @@ class OutletDetails {
       // Cuisine
       existing.cuisineType = cuisineType;
 
+      // Contact
+      existing.outletEmail = outletEmail ?? existing.outletEmail;
+      existing.alternateOutletPhone =
+          alternateOutletPhone ?? existing.alternateOutletPhone;
+
+      // Address
+      existing.buildingNumber = buildingNumber ?? existing.buildingNumber;
+      existing.road = road ?? existing.road;
+      existing.landmark = landmark ?? existing.landmark;
+
+      existing.areaId = areaId ?? existing.areaId;
+      existing.areaName = areaName ?? existing.areaName;
+
+      existing.cityId = cityId ?? existing.cityId;
+      existing.cityName = cityName ?? existing.cityName;
+
+      existing.stateId = stateId ?? existing.stateId;
+      existing.stateName = stateName ?? existing.stateName;
+
       // Favourite
       existing.isFavourite = isFavourite;
 
@@ -579,7 +598,30 @@ class OutletDetails {
 
       outletPhone: outletPhone,
 
+      outletEmail: outletEmail,
+
+      alternateOutletPhone: alternateOutletPhone,
+
       cuisineType: cuisineType,
+
+      // Address
+      buildingNumber: buildingNumber,
+
+      road: road,
+
+      landmark: landmark,
+
+      areaId: areaId,
+
+      areaName: areaName,
+
+      cityId: cityId,
+
+      cityName: cityName,
+
+      stateId: stateId,
+
+      stateName: stateName,
 
       outletTimings: List<OutletTiming>.from(outletTimings),
 

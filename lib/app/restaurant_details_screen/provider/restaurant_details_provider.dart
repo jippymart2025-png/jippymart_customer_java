@@ -483,6 +483,7 @@ class RestaurantCacheData {
   final String restaurantId;
   final List<ProductModel> products;
   final List<VendorCategoryModel> categories;
+  final VendorModel? vendor;
   final bool isFavourite;
   final DateTime timestamp;
 
@@ -490,6 +491,7 @@ class RestaurantCacheData {
     required this.restaurantId,
     required this.products,
     required this.categories,
+    this.vendor,
     this.isFavourite = false,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
@@ -499,6 +501,7 @@ class RestaurantCacheData {
     List<ProductModel>? products,
     List<VendorCategoryModel>? categories,
     List<CouponModel>? coupons,
+    VendorModel? vendor,
     bool? isFavourite,
     DateTime? timestamp,
   }) {
@@ -506,6 +509,7 @@ class RestaurantCacheData {
       restaurantId: restaurantId ?? this.restaurantId,
       products: products ?? this.products,
       categories: categories ?? this.categories,
+      vendor: vendor ?? this.vendor,
       isFavourite: isFavourite ?? this.isFavourite,
       timestamp: timestamp ?? this.timestamp,
     );
@@ -542,6 +546,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
   List<AttributesModel> attributesList = [];
   List<FavouriteItemModel> favouriteItemList = [];
   List<String> favoriteProductIds = [];
+  int _favoritesVersion = 0;
 
   // Selection lists
   List<dynamic> selectedVariants = [];
@@ -604,7 +609,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
     isNonVag,
     isOfferFilter,
     searchEditingController.text,
-    favoriteProductIds.length,
+    _favoritesVersion,
     Object.hashAll(_expandedCategoryIndices),
     Object.hashAll(
       _serverCartQuantities.entries.map((e) => Object.hash(e.key, e.value)),
@@ -770,10 +775,12 @@ class RestaurantDetailsProvider extends ChangeNotifier {
 
     try {
       // Load cached data immediately so first paint is not blocked
+      _restoreVendorAddressFromCache(cachedData.vendor);
       vendorCategoryList = cachedData.categories;
       allProductList = cachedData.products;
       productList = List.from(allProductList);
       _isRestaurantFavorite = cachedData.isFavourite;
+      _restoreFavoriteProductsFromList(allProductList);
       _expandAllCategories();
 
       _buildCategoryProductMapping();
@@ -848,6 +855,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
           restaurantId: restaurantId,
           products: freshData.products,
           categories: freshData.categories,
+          vendor: freshData.vendor ?? vendorModel,
           isFavourite: freshData.isFavourite,
         ),
       );
@@ -926,6 +934,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
         restaurantId: restaurantId,
         products: outletDetails.allProducts,
         categories: outletDetails.vendorCategories,
+        vendor: vendorModel,
         isFavourite: outletDetails.isFavourite,
       );
     } catch (e) {
@@ -947,7 +956,6 @@ class RestaurantDetailsProvider extends ChangeNotifier {
     _isRestaurantFavorite = outletDetails.isFavourite ?? false;
 
     // Initialize product favourites and active discounts from API response
-    favoriteProductIds.clear();
     _allProductsWithPromotions.clear();
 
     for (final product in outletDetails.allProducts) {
@@ -956,20 +964,64 @@ class RestaurantDetailsProvider extends ChangeNotifier {
         product.vendorID = vendorModel.id;
       }
 
-      if (product.id != null) {
-        if (product.isProductFavourite == true) {
-          favoriteProductIds.add(product.id!);
-        }
-        if (product.hasActiveDiscount) {
-          _allProductsWithPromotions.add(product.id!);
-        }
+      if (product.id != null && product.hasActiveDiscount) {
+        _allProductsWithPromotions.add(product.id!);
       }
     }
+
+    _restoreFavoriteProductsFromList(outletDetails.allProducts);
 
     debugPrint("Favourite Products: $favoriteProductIds");
     debugPrint("Promotional Products from API: $_allProductsWithPromotions");
 
     return outletDetails;
+  }
+
+  /// Syncs [favoriteProductIds] with the `isProductFavourite` flag from the
+  /// outlet-details response. Products missing from a filtered/search response
+  /// keep their previous state instead of being dropped.
+  void _restoreFavoriteProductsFromList(List<ProductModel> products) {
+    for (final product in products) {
+      final id = product.id;
+      if (id == null || id.isEmpty) continue;
+
+      if (product.isProductFavourite == true) {
+        if (!favoriteProductIds.contains(id)) {
+          favoriteProductIds.add(id);
+        }
+      } else if (product.isProductFavourite == false) {
+        favoriteProductIds.remove(id);
+      }
+    }
+    _favoritesVersion++;
+  }
+
+  /// The outlet-details cache holds a full [VendorModel]. Keep the address
+  /// fields from it so they are still available on cache hits.
+  void _restoreVendorAddressFromCache(VendorModel? cachedVendor) {
+    if (cachedVendor == null) return;
+
+    vendorModel
+      ..outletEmail = cachedVendor.outletEmail ?? vendorModel.outletEmail
+      ..alternateOutletPhone =
+          cachedVendor.alternateOutletPhone ?? vendorModel.alternateOutletPhone
+      ..buildingNumber =
+          cachedVendor.buildingNumber ?? vendorModel.buildingNumber
+      ..road = cachedVendor.road ?? vendorModel.road
+      ..landmark = cachedVendor.landmark ?? vendorModel.landmark
+      ..areaId = cachedVendor.areaId ?? vendorModel.areaId
+      ..areaName = cachedVendor.areaName ?? vendorModel.areaName
+      ..cityId = cachedVendor.cityId ?? vendorModel.cityId
+      ..cityName = cachedVendor.cityName ?? vendorModel.cityName
+      ..stateId = cachedVendor.stateId ?? vendorModel.stateId
+      ..stateName = cachedVendor.stateName ?? vendorModel.stateName;
+
+    if ((vendorModel.outletName ?? '').isEmpty) {
+      vendorModel.outletName = cachedVendor.outletName;
+    }
+    if ((vendorModel.title ?? '').isEmpty) {
+      vendorModel.title = cachedVendor.title;
+    }
   }
 
   /// OPTIMIZED DATA PARSING
@@ -1435,26 +1487,49 @@ class RestaurantDetailsProvider extends ChangeNotifier {
         return;
       }
 
-      if (productId.isEmpty) return;
+      final id = productId.trim();
+      if (id.isEmpty) return;
 
-      if (favoriteProductIds.contains(productId)) {
-        // Remove favourite
-        await FavouriteProvider.addFavouriteFood(productId);
+      final wasFavorite = favoriteProductIds.contains(id);
 
-        favoriteProductIds.remove(productId);
-        ShowToastDialog.showToast("Removed from favorites");
-      } else {
-        await FavouriteProvider.addFavouriteFood(productId);
+      // Update the icon immediately; roll back if the API call fails.
+      _setProductFavoriteState(id, !wasFavorite);
+      notifyListeners();
 
-        favoriteProductIds.add(productId);
-        ShowToastDialog.showToast("Added to favourites");
+      final success = await FavouriteProvider.addFavouriteFood(id);
+
+      if (!success) {
+        _setProductFavoriteState(id, wasFavorite);
+        notifyListeners();
+        ShowToastDialog.showToast("Failed to update favorites");
+        return;
       }
 
-      notifyListeners();
+      ShowToastDialog.showToast(
+        wasFavorite ? "Removed from favorites" : "Added to favourites",
+      );
     } catch (e) {
       debugPrint("❌ Error toggling product favorite: $e");
       ShowToastDialog.showToast("Failed to update favorites");
     }
+  }
+
+  void _setProductFavoriteState(String productId, bool isFavorite) {
+    if (isFavorite) {
+      if (!favoriteProductIds.contains(productId)) {
+        favoriteProductIds.add(productId);
+      }
+    } else {
+      favoriteProductIds.remove(productId);
+    }
+
+    for (final product in allProductList) {
+      if (product.id == productId) {
+        product.isProductFavourite = isFavorite;
+      }
+    }
+
+    _favoritesVersion++;
   }
 
   bool isProductFavorite(String productId) {

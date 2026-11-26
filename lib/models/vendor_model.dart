@@ -28,6 +28,25 @@ class VendorModel {
   String? outletName;
   String? cuisineType;
   String? outletPhone;
+  String? outletEmail;
+  String? alternateOutletPhone;
+
+  // ============================================================
+  // OUTLET ADDRESS
+  // ============================================================
+
+  String? buildingNumber;
+  String? road;
+  String? landmark;
+
+  int? areaId;
+  String? areaName;
+
+  int? cityId;
+  String? cityName;
+
+  int? stateId;
+  String? stateName;
 
   double? radius;
   dynamic review;
@@ -118,6 +137,18 @@ class VendorModel {
     this.outletName,
     this.cuisineType,
     this.outletPhone,
+    this.outletEmail,
+    this.alternateOutletPhone,
+
+    this.buildingNumber,
+    this.road,
+    this.landmark,
+    this.areaId,
+    this.areaName,
+    this.cityId,
+    this.cityName,
+    this.stateId,
+    this.stateName,
 
     this.radius,
     this.review,
@@ -268,6 +299,28 @@ class VendorModel {
 
       outletPhone: parsedPhone,
 
+      outletEmail: json['outletEmail']?.toString(),
+
+      alternateOutletPhone: json['alternateOutletPhone']?.toString(),
+
+      buildingNumber: json['buildingNumber']?.toString(),
+
+      road: json['road']?.toString(),
+
+      landmark: json['landmark']?.toString(),
+
+      areaId: _toInt(json['areaId']),
+
+      areaName: json['areaName']?.toString(),
+
+      cityId: _toInt(json['cityId']),
+
+      cityName: json['cityName']?.toString(),
+
+      stateId: _toInt(json['stateId']),
+
+      stateName: json['stateName']?.toString(),
+
       radius: _toDouble(json['radius']),
 
       review: json['review'],
@@ -332,6 +385,32 @@ class VendorModel {
       subscriptionExpiryDate: json['subscriptionExpiryDate'],
       deliveryCharge: json['DeliveryCharge'] ?? json['deliveryCharge'],
     );
+  }
+
+  // ============================================================
+  // DISPLAY ADDRESS
+  // ============================================================
+
+  /// Area/locality shown directly below the outlet name.
+  /// Falls back to the legacy [location] field for older API responses.
+  String get displayArea {
+    for (final value in [areaName, location]) {
+      final text = value?.trim();
+      if (text != null && text.isNotEmpty) return text;
+    }
+    return '';
+  }
+
+  /// Full outlet address without the area name (shown separately).
+  String get displayAddress {
+    final parts = <String>[];
+
+    for (final value in [buildingNumber, road, landmark, cityName, stateName]) {
+      final text = value?.trim();
+      if (text != null && text.isNotEmpty) parts.add(text);
+    }
+
+    return parts.join(', ');
   }
 
   // ============================================================
@@ -452,6 +531,21 @@ class VendorModel {
       'outletName': outletName,
       'cuisineType': cuisineType,
       'outletPhone': outletPhone,
+      'outletEmail': outletEmail,
+      'alternateOutletPhone': alternateOutletPhone,
+
+      'buildingNumber': buildingNumber,
+      'road': road,
+      'landmark': landmark,
+
+      'areaId': areaId,
+      'areaName': areaName,
+
+      'cityId': cityId,
+      'cityName': cityName,
+
+      'stateId': stateId,
+      'stateName': stateName,
 
       'radius': radius,
       'review': review,

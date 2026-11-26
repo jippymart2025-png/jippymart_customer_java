@@ -207,7 +207,10 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen>
                     SliverToBoxAdapter(
                       child: Selector<RestaurantDetailsProvider, String?>(
                         selector: (_, p) =>
-                            '${p.vendorModel.id}|${p.vendorModel.title}|${p.couponList.length}|${p.isRestaurantFavorite}',
+                            '${p.vendorModel.id}|${p.vendorModel.title}|'
+                            '${p.vendorModel.displayArea}|'
+                            '${p.vendorModel.displayAddress}|'
+                            '${p.couponList.length}|${p.isRestaurantFavorite}',
                         builder: (context, _, __) =>
                             _buildHeaderCard(context.read()),
                       ),
@@ -981,6 +984,13 @@ class _RestaurantHeader extends StatelessWidget {
 
   const _RestaurantHeader({required this.controller, this.disableHero = false});
 
+  String _areaText(VendorModel vendor) {
+    if (vendor.displayArea.isNotEmpty) return vendor.displayArea;
+    final zoneName = Constant.selectedZone?.name?.trim();
+    if (zoneName != null && zoneName.isNotEmpty) return zoneName;
+    return 'Select Zone'.tr;
+  }
+
   Widget _buildContent(BuildContext context) {
     return Material(
       color: Colors.transparent,
@@ -1005,28 +1015,47 @@ class _RestaurantHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 SizedBox(
                   width: Responsive.width(78, context),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: AppThemeData.grey500,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-
-                      Expanded(
-                        child: Text(
-                          (Constant.selectedZone?.name?.isNotEmpty == true)
-                              ? "${controller.vendorModel.location}, Locality"
-                              : "Select Zone",
-                          style: const TextStyle(
-                            fontFamily: AppThemeData.medium,
-                            fontWeight: FontWeight.w500,
-                            color: AppThemeData.grey600,
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on,
+                            color: AppThemeData.grey500,
+                            size: 14,
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              "${controller.vendorModel.areaName}, Locality",
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontFamily: AppThemeData.medium,
+                                fontWeight: FontWeight.w500,
+                                color: AppThemeData.grey600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
+                      if (controller.vendorModel.displayAddress.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 18, top: 2),
+                          child: Text(
+                            controller.vendorModel.displayAddress,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.25,
+                              fontFamily: AppThemeData.regular,
+                              fontWeight: FontWeight.w400,
+                              color: AppThemeData.grey500,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

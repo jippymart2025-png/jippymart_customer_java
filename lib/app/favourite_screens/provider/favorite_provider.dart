@@ -391,22 +391,29 @@ class FavouriteProvider extends ChangeNotifier {
     return null;
   }
 
-  static Future<void> addFavouriteFood(String productId) async {
+  /// Toggles a product favourite. Returns `true` when the backend accepted the
+  /// change so callers can keep their optimistic UI state in sync.
+  static Future<bool> addFavouriteFood(String productId) async {
     try {
       debugPrint("===== addFavouriteFood called =====");
 
-      final userId = await SqlStorageConst.getFirebaseId();
-      debugPrint("userId: $userId");
+      // Favourites endpoints expect the backend customer id (e.g. 3), not the
+      // Firebase uid. Using getFirebaseId() here caused product favourites to
+      // silently fail on accounts whose firebase id is a UUID.
+      final customerId =
+          int.tryParse(await SqlStorageConst.getUserId() ?? '') ??
+          int.tryParse(await SqlStorageConst.getFirebaseId() ?? '');
+      debugPrint("customerId: $customerId");
       debugPrint("productId: $productId");
 
-      if (userId == null) {
-        debugPrint("userId is null");
-        return;
+      if (customerId == null) {
+        debugPrint("customerId is null");
+        return false;
       }
 
       if (productId.isEmpty) {
         debugPrint("productId is empty");
-        return;
+        return false;
       }
 
       final url =
@@ -415,24 +422,43 @@ class FavouriteProvider extends ChangeNotifier {
       debugPrint("URL: $url");
 
       final body = {
-        "customerId": userId,
+        "customerId": customerId,
         "favoriteId": productId,
         "favouriteType": "PRODUCT",
       };
 
       debugPrint("BODY: ${jsonEncode(body)}");
 
-      final response = await authHttp.post(
-        Uri.parse(url),
-        headers: await getHeaders(),
-        body: jsonEncode(body),
-      );
+      final response = await authHttp
+          .post(
+            Uri.parse(url),
+            headers: await getHeaders(),
+            body: jsonEncode(body),
+          )
+          .timeout(_networkTimeout);
 
       debugPrint("STATUS: ${response.statusCode}");
       debugPrint("RESPONSE: ${response.body}");
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return false;
+      }
+
+      // Some backend versions wrap failures in a 200 response.
+      try {
+        final decoded = json.decode(response.body);
+        if (decoded is Map && decoded['success'] == false) {
+          return false;
+        }
+      } catch (_) {
+        // Non-JSON success body is fine.
+      }
+
+      return true;
     } catch (e, s) {
       debugPrint("ERROR: $e");
       print(s);
+      return false;
     }
   }
 
