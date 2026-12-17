@@ -59,7 +59,7 @@ class MapViewProvider extends ChangeNotifier {
             child: GestureDetector(
               onTap: () {
                 restaurantDetailsProvider.initFunction(vendorModels: element);
-                Get.to(const RestaurantDetailsScreen());
+                Get.to(() => const RestaurantDetailsScreen());
               },
               child: departureOsmIcon,
             ),
@@ -108,7 +108,7 @@ class MapViewProvider extends ChangeNotifier {
           restaurantDetailsProvider.initFunction(
             vendorModels: bestRestaurantProvider.allNearestRestaurant[index],
           );
-          Get.to(const RestaurantDetailsScreen());
+          Get.to(() => const RestaurantDetailsScreen());
         },
       ),
       position: LatLng(latitude ?? 0.0, longitude ?? 0.0),

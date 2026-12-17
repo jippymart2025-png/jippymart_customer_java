@@ -61,7 +61,7 @@ class RestaurantListScreen extends StatelessWidget {
                                       vendorModels: vendorModel,
                                     );
                                 Get.to(
-                                  const RestaurantDetailsScreen(),
+                                  () => const RestaurantDetailsScreen(),
                                   arguments: {"vendorModel": vendorModel},
                                 )?.then((v) {
                                   controller.getFavouriteRestaurant();
@@ -267,7 +267,8 @@ class RestaurantListScreen extends StatelessWidget {
                                                 ),
                                                 const SizedBox(width: 5),
                                                 Text(
-                                                  "${Constant.calculateReview(reviewCount: vendorModel.reviewsCount!.toStringAsFixed(0), reviewSum: vendorModel.reviewsSum.toString())}",
+                                                  vendorModel.review?.toString() ??
+                                                      "0.0",
                                                   style: TextStyle(
                                                     fontSize: 14,
                                                     color: AppThemeData

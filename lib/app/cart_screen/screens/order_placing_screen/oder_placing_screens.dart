@@ -574,6 +574,43 @@ class _OrderItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final details = <String>[];
+    final selectedOption = product.selectedOption;
+    if (selectedOption != null) {
+      final title = selectedOption['title'] ?? selectedOption['option_title'];
+      final subtitle =
+          selectedOption['subtitle'] ?? selectedOption['option_subtitle'];
+      final optionName = [title, subtitle]
+          .where((value) => value != null && value.toString().trim().isNotEmpty)
+          .map((value) => value.toString().trim())
+          .join(' · ');
+      if (optionName.isNotEmpty) details.add(optionName);
+    }
+
+    final variantOptions = product.variantInfo?.variantOptions;
+    if (variantOptions is Map) {
+      for (final entry in variantOptions.entries) {
+        if (entry.key == 'merchant_price' || entry.value == null) continue;
+        final value = entry.value.toString().trim();
+        if (value.isNotEmpty) details.add('${entry.key}: $value');
+      }
+    } else if (variantOptions is List) {
+      details.addAll(
+        variantOptions
+            .where((value) => value != null && value.toString().trim().isNotEmpty)
+            .map((value) => value.toString().trim()),
+      );
+    }
+    final variantName = product.variantInfo?.variantSku?.trim();
+    if (details.isEmpty && variantName != null && variantName.isNotEmpty) {
+      details.add(variantName);
+    }
+    for (final extra in product.extras ?? const []) {
+      if (extra == null) continue;
+      final name = extra.toString().trim();
+      if (name.isNotEmpty && !details.contains(name)) details.add(name);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -597,15 +634,33 @@ class _OrderItemRow extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              product.name ?? '',
-              style: TextStyle(
-                fontSize: 13,
-                fontFamily: AppThemeData.regular,
-                color: AppThemeData.grey800,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name ?? '',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontFamily: AppThemeData.regular,
+                    color: AppThemeData.grey800,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    details.join(', '),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontFamily: AppThemeData.regular,
+                      color: AppThemeData.grey500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ],
             ),
           ),
         ],

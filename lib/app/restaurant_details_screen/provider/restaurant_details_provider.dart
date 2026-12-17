@@ -256,7 +256,11 @@ class RestaurantApiHelper {
         );
       }
 
-      throw Exception('HTTP ${response.statusCode}');
+      final responseDetails = response.body.trim();
+      throw Exception(
+        'HTTP ${response.statusCode}'
+        '${responseDetails.isEmpty ? '' : ': $responseDetails'}',
+      );
     } catch (e) {
       debugPrint('Outlet details API error: $e');
       rethrow;
@@ -527,6 +531,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
 
   // State variables with initial values
   bool isLoading = false;
+  String? loadError;
   bool productsLoading = false;
   bool isSearching = false;
   bool isVag = false;
@@ -697,6 +702,7 @@ class RestaurantDetailsProvider extends ChangeNotifier {
     // Clear previous state and immediately mark as loading so UI shows shimmer
     _clearState();
     isLoading = true;
+    loadError = null;
     _loadingRestaurantId = restaurantId;
     notifyListeners();
 
@@ -728,6 +734,14 @@ class RestaurantDetailsProvider extends ChangeNotifier {
           'title=${vendorModel.title}',
         );
         await _loadFreshData();
+      } catch (e) {
+        // initFunction is commonly started by the screen without awaiting it.
+        // Keep request failures in provider state instead of leaking an
+        // unhandled asynchronous exception into Flutter's zone.
+        loadError = e.toString();
+        debugPrint('Restaurant details load failed: $e');
+        isLoading = false;
+        notifyListeners();
       } finally {
         if (_loadingRestaurantId == restaurantId) {
           _loadingRestaurantId = null;

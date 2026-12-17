@@ -166,7 +166,12 @@ class FavouriteProvider extends ChangeNotifier {
   static VendorModel _parseFavoriteOutlet(Map<String, dynamic> json) {
     final review = (json['review'] as num?)?.toDouble() ?? 0;
     return VendorModel(
-      id: _firstNonEmptyId(json, ['favoriteOutletId', 'outletId', 'id']),
+      // The favorites response's favoriteId is the identifier expected by
+      // restaurant details when this record is used as a VendorModel.
+      id: _firstNonEmptyId(
+        json,
+        ['favoriteId', 'favoriteOutletId', 'outletId', 'id'],
+      ),
       title: json['outletName']?.toString() ?? 'Restaurant',
       photo: json['outletPicUrl']?.toString() ?? '',
       reviewsSum: review,

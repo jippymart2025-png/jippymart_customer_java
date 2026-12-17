@@ -97,7 +97,7 @@ class MiniCartBar extends StatelessWidget {
                                 vendorModels: vendorModel,
                               );
                               Get.to(
-                                const RestaurantDetailsScreen(),
+                                () => const RestaurantDetailsScreen(),
                                 arguments: {'vendorModel': vendorModel},
                               );
                             } else {

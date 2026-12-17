@@ -150,29 +150,9 @@ Widget _buildProductItem(
             resolvedAddonName = effectiveProduct.addOnsTitle![idx]?.toString();
           }
         }
-        if (resolvedAddonName == null && effectiveProduct.options != null) {
-          for (final opt in effectiveProduct.options!) {
-            if (opt.variantId?.toString() == variantId ||
-                opt.id?.toString() == variantId) {
-              resolvedAddonName = opt.variantName ?? opt.title;
-              break;
-            }
-          }
-        }
-        if (resolvedAddonName == null &&
-            effectiveProduct.itemAttribute?.variants != null) {
-          for (final v in effectiveProduct.itemAttribute!.variants!) {
-            if (v.variantId?.toString() == variantId) {
-              resolvedAddonName = v.variantSku;
-              break;
-            }
-          }
-        }
       }
 
-      final bool isAddonItem = resolvedAddonName != null ||
-          (cartProductModel.name?.toLowerCase().contains('add-on') ?? false) ||
-          (cartProductModel.name?.toLowerCase().contains('addon') ?? false);
+      final bool isAddonItem = resolvedAddonName != null;
 
       final productName = cartProductModel.name?.isNotEmpty == true
           ? cartProductModel.name!

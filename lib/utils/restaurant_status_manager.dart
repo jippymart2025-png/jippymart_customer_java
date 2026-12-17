@@ -36,7 +36,7 @@ class RestaurantStatusManager {
 
     if (outletTimings == null || outletTimings.isEmpty) {
       debugPrint('[RESTAURANT_STATUS] No outlet timings found');
-      return false;
+      return apiOpenNow ?? false;
     }
 
     final String today = _getCurrentDay();
@@ -116,10 +116,10 @@ class RestaurantStatusManager {
     // ----------------------------------------------------------
 
     if (!hasTimings) {
-      reason = 'Restaurant timing not available';
-      statusColor = Colors.red;
-      statusIcon = Icons.schedule;
-      statusText = 'Closed';
+      reason = isOpen ? 'Open now' : 'Restaurant timing not available';
+      statusColor = isOpen ? Colors.green : Colors.red;
+      statusIcon = isOpen ? Icons.check_circle : Icons.schedule;
+      statusText = isOpen ? 'Open' : 'Closed';
     }
     // ----------------------------------------------------------
     // Today manually closed

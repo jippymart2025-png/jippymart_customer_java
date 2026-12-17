@@ -188,9 +188,11 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen>
             vendorModels: controller.vendorModel,
             forceRefresh: true,
           ),
-          child: Selector<RestaurantDetailsProvider, bool>(
-            selector: (_, p) => p.isLoading,
-            builder: (context, isLoading, _) {
+          child: Selector<RestaurantDetailsProvider, (bool, String?)>(
+            selector: (_, p) => (p.isLoading, p.loadError),
+            builder: (context, loadState, _) {
+              final isLoading = loadState.$1;
+              final loadError = loadState.$2;
               return CustomScrollView(
                 controller: _scrollController,
                 physics: const BouncingScrollPhysics(
@@ -202,6 +204,16 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen>
                     const SliverFillRemaining(
                       hasScrollBody: false,
                       child: _RestaurantDetailsLoadingView(),
+                    )
+                  else if (loadError != null)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _RestaurantDetailsErrorView(
+                        onRetry: () => controller.getArgument(
+                          vendorModels: controller.vendorModel,
+                          forceRefresh: true,
+                        ),
+                      ),
                     )
                   else ...[
                     SliverToBoxAdapter(
@@ -1040,22 +1052,22 @@ class _RestaurantHeader extends StatelessWidget {
                           ),
                         ],
                       ),
-                      if (controller.vendorModel.displayAddress.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 18, top: 2),
-                          child: Text(
-                            controller.vendorModel.displayAddress,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              height: 1.25,
-                              fontFamily: AppThemeData.regular,
-                              fontWeight: FontWeight.w400,
-                              color: AppThemeData.grey500,
-                            ),
-                          ),
-                        ),
+                      // if (controller.vendorModel.displayAddress.isNotEmpty)
+                      //   Padding(
+                      //     padding: const EdgeInsets.only(left: 18, top: 2),
+                      //     child: Text(
+                      //       controller.vendorModel.displayAddress,
+                      //       maxLines: 2,
+                      //       overflow: TextOverflow.ellipsis,
+                      //       style: const TextStyle(
+                      //         fontSize: 12,
+                      //         height: 1.25,
+                      //         fontFamily: AppThemeData.regular,
+                      //         fontWeight: FontWeight.w400,
+                      //         color: AppThemeData.grey500,
+                      //       ),
+                      //     ),
+                      //   ),
                     ],
                   ),
                 ),
@@ -1105,11 +1117,7 @@ class _RatingSection extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Text(
-                Constant.calculateReview(
-                  reviewCount:
-                      controller.vendorModel.review?.toStringAsFixed(0) ?? "0",
-                  reviewSum: controller.vendorModel.review?.toString() ?? "0",
-                ),
+                controller.vendorModel.review?.toString() ?? "0.0",
                 style: const TextStyle(
                   color: AppThemeData.grey900,
                   fontFamily: AppThemeData.semiBold,
@@ -1960,6 +1968,37 @@ class _RestaurantDetailsLoadingView extends StatelessWidget {
       width: double.infinity,
       color: AppThemeData.surface,
       child: Center(child: _LoadingCard()),
+    );
+  }
+}
+
+class _RestaurantDetailsErrorView extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _RestaurantDetailsErrorView({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off, size: 40),
+            const SizedBox(height: 12),
+            const Text('Unable to load this restaurant'),
+            const SizedBox(height: 8),
+            Text(
+              'Check your connection and try again.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppThemeData.grey500),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -545,6 +545,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       child: _DeferredInitRunner(
         child: GetMaterialApp(
           navigatorKey: GlobalDeeplinkHandler.navigatorKey,
+          navigatorObservers: [swiggySearchRouteObserver],
           title: 'JippyMart Customer'.tr,
           debugShowCheckedModeBanner: false,
           // Reduce GetX route/dialog log noise (CLOSE DIALOG, REPLACE ROUTE, NEW ROUTE)

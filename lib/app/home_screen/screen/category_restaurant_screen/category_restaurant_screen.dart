@@ -59,7 +59,7 @@ class _CategoryRestaurantScreenState extends State<CategoryRestaurantScreen>
                                 .read<RestaurantDetailsProvider>()
                                 .initFunction(vendorModels: vendor);
                             Get.to(
-                              const RestaurantDetailsScreen(),
+                              () => const RestaurantDetailsScreen(),
                               arguments: {'vendorModel': vendor},
                             );
                           },

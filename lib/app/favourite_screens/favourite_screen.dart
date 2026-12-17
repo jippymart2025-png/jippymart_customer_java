@@ -465,7 +465,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
       final cachedVendor = _vendorCache[vendorModel.id] ?? vendorModel;
       restaurantDetailsProvider.initFunction(vendorModels: cachedVendor);
       Get.to(
-        const RestaurantDetailsScreen(),
+        () => const RestaurantDetailsScreen(),
         arguments: {"vendorModel": cachedVendor},
       );
     } else {

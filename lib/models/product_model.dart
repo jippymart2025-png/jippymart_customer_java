@@ -332,6 +332,7 @@ class ProductModel {
       price =
           _parsePrice(json['onlinePrice']) ??
           _parsePrice(json['original_price']) ??
+          _parsePrice(json['price']) ??
           "0";
       merchantPrice =
           _parsePrice(json['merchantPrice']) ??

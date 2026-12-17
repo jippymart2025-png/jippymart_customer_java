@@ -84,7 +84,9 @@ Widget buildRestaurantCard(VendorModel restaurant, BuildContext context) {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    restaurant.distance as String ?? 'Location not available',
+                    restaurant.distanceKm != null
+                        ? '${restaurant.distanceKm} km away'
+                        : 'Location not available',
                     style: TextStyle(fontSize: 14, color: AppThemeData.grey400),
                   ),
                   const SizedBox(height: 8),

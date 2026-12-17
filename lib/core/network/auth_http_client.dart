@@ -57,10 +57,7 @@ class AuthHttpClient {
 
   /// Refresh endpoints, tried in order. `fm` is the shared auth service used by
   /// the app; `co` is kept as a fallback for customer-module deployments.
-  static const List<String> _refreshPaths = [
-    'fm/auth/refresh',
-    'co/auth/refresh',
-  ];
+  static const List<String> _refreshPaths = ['fm/auth/refresh'];
 
   // ---------------------------------------------------------------------------
   // Public API (mirrors the top-level functions from package:http)

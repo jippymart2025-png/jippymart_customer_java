@@ -27,9 +27,11 @@ class SwiggySearchScreen extends StatefulWidget {
   State<SwiggySearchScreen> createState() => _SwiggySearchScreenState();
 }
 
-class _SwiggySearchScreenState extends State<SwiggySearchScreen> {
+class _SwiggySearchScreenState extends State<SwiggySearchScreen>
+    with RouteAware {
   final TextEditingController searchController = TextEditingController();
   final FocusNode searchFocusNode = FocusNode();
+  PageRoute<dynamic>? _subscribedRoute;
 
   // Cache vendor details to avoid repeated API calls
   final Map<String, VendorModel?> _vendorCache = {};
@@ -48,9 +50,34 @@ class _SwiggySearchScreenState extends State<SwiggySearchScreen> {
 
   @override
   void dispose() {
+    final searchProvider = context.read<SwiggySearchProvider>();
+    searchProvider.onClose();
+    searchProvider.clearSearch();
+    if (_subscribedRoute != null) {
+      swiggySearchRouteObserver.unsubscribe(this);
+    }
     searchController.dispose();
     searchFocusNode.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        swiggySearchRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      swiggySearchRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    searchController.clear();
+    context.read<SwiggySearchProvider>().clearSearch();
   }
 
   @override
@@ -532,7 +559,7 @@ class _SwiggySearchScreenState extends State<SwiggySearchScreen> {
             return RepaintBoundary(
               child: buildRestaurantCard(
                 restaurants[index],
-                BuildContext as BuildContext,
+                context,
               ),
             );
           }, childCount: restaurants.length),

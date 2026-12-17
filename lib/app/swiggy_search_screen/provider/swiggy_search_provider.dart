@@ -12,6 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'package:jippymart_customer/core/network/auth_http_client.dart';
 
+final RouteObserver<PageRoute<dynamic>> swiggySearchRouteObserver =
+    RouteObserver<PageRoute<dynamic>>();
+
 class SwiggySearchProvider extends ChangeNotifier {
   final TrieSearch trieSearch = TrieSearch();
 
@@ -49,7 +52,7 @@ class SwiggySearchProvider extends ChangeNotifier {
   // Constants
   static const int MAX_RECENT_SEARCHES = 10;
   static const int MAX_SUGGESTIONS = 8;
-  static const int SEARCH_LIMIT = 20;
+  static const int SEARCH_LIMIT = 10;
   static const Duration DEBOUNCE_DELAY = Duration(milliseconds: 500);
 
   /// Initialize search system
@@ -185,10 +188,13 @@ class SwiggySearchProvider extends ChangeNotifier {
     categoryResults.clear();
     hasSearched = false;
     isSearching = false;
+    isLoadingData = false;
+    isLoadingMore = false;
     showSuggestions = false;
+    searchSuggestions.clear();
     currentResultCount = 0;
     hasMoreResults = true;
-    currentPage = 1;
+    currentPage = 0;
     notifyListeners();
   }
 
@@ -265,7 +271,7 @@ class SwiggySearchProvider extends ChangeNotifier {
       hasSearched = true;
       isLoadingData = true;
       isSearching = true;
-      currentPage = 1;
+      currentPage = 0;
     } else {
       // Load more
       isLoadingMore = true;
@@ -342,21 +348,16 @@ class SwiggySearchProvider extends ChangeNotifier {
     int limit = SEARCH_LIMIT,
   }) async {
     try {
-      final String? zoneId = Constant.selectedZone?.id;
       final double latitude =
           Constant.selectedLocation.location?.latitude ?? 0.0;
       final double longitude =
           Constant.selectedLocation.location?.longitude ?? 0.0;
       // Build query parameters
       final Map<String, String> queryParams = {
-        'query': query,
+        'filter': query,
         'page': page.toString(),
-        'limit': limit.toString(),
+        'size': limit.toString(),
       };
-      // Add optional parameters
-      if (zoneId != null && zoneId.isNotEmpty) {
-        queryParams['zone_id'] = zoneId;
-      }
       if (latitude != 0.0) {
         queryParams['latitude'] = latitude.toString();
       }
@@ -365,7 +366,7 @@ class SwiggySearchProvider extends ChangeNotifier {
       }
 
       final Uri uri = Uri.parse(
-        '${AppConst.baseUrl}unified-search',
+        '${AppConst.baseUrl}fm/search',
       ).replace(queryParameters: queryParams);
 
       print('🌐 Unified API Call: ${uri.toString()}');
@@ -378,31 +379,50 @@ class SwiggySearchProvider extends ChangeNotifier {
         final Map<String, dynamic> responseData = json.decode(response.body);
 
         if (responseData['success'] == true) {
-          final Map<String, dynamic> data = responseData['data'];
-          final Map<String, dynamic> meta = responseData['meta'] ?? {};
-
-          // Parse restaurants
-          final List<VendorModel> restaurants = (data['restaurants'] as List)
-              .map((json) => VendorModel.fromJson(json))
-              .toList();
-
-          // Parse products
-          final List<ProductModel> products = (data['products'] as List)
-              .map((json) => ProductModel.fromJson(json))
-              .toList();
-
-          // Parse categories
-          final List<VendorCategoryModel> categories =
-              (data['categories'] as List)
-                  .map((json) => VendorCategoryModel.fromJson(json))
+          final Map<String, dynamic> data =
+              Map<String, dynamic>.from(responseData['data'] as Map);
+          final List<VendorModel> restaurants =
+              (data['restaurants'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) {
+                    final restaurant = Map<String, dynamic>.from(item);
+                    return VendorModel.fromJson({
+                      ...restaurant,
+                      'outletId': restaurant['id'],
+                      'outletName': restaurant['title'],
+                      'title': restaurant['title'],
+                      'distance': restaurant['location'],
+                      'categoryTitle': (restaurant['categories'] ?? '')
+                          .toString()
+                          .split(', '),
+                      'reviewsSum': restaurant['rating'],
+                      'reviewsCount': restaurant['totalReviews'],
+                      'isOpen': restaurant['isOpen'],
+                      'openNow': restaurant['isOpen'],
+                    });
+                  })
+                  .toList();
+          final List<ProductModel> products =
+              (data['menuItems'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((item) {
+                    final menuItem = Map<String, dynamic>.from(item);
+                    return ProductModel.fromJson({
+                      ...menuItem,
+                      'productName': menuItem['title'],
+                      'vendorID': menuItem['outletId']?.toString(),
+                      'vendorName': menuItem['outletName'],
+                      'is_veg': menuItem['isVeg'],
+                    });
+                  })
                   .toList();
 
           return {
             'restaurants': restaurants,
             'products': products,
-            'categories': categories,
-            'total_results': data['total_results'] ?? 0,
-            'has_more': meta['has_more'] ?? true,
+            'categories': <VendorCategoryModel>[],
+            'total_results': data['totalResults'] ?? 0,
+            'has_more': data['hasMore'] ?? false,
           };
         } else {
           throw Exception('API error: ${responseData['message']}');
